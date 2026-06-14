@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE CRM — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#1D9E75;--green-dark:#0F6E56;--bg:#F7F6F2;--surface:#fff;--border:rgba(0,0,0,0.1);--border-med:rgba(0,0,0,0.18);--text:#1a1a18;--text-muted:#6b6b67;--red:#A32D2D;--red-light:#FCEBEB;--radius:10px;--radius-lg:14px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,0.08);}
+  .brand{text-align:center;margin-bottom:2rem;}
+  .brand-name{font-size:28px;font-weight:600;}.brand-name span{color:var(--green);}
+  .brand-sub{font-size:13px;color:var(--text-muted);margin-top:4px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:5px;}
+  .field input{width:100%;padding:10px 12px;border:1px solid var(--border-med);border-radius:var(--radius);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;}
+  .field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,0.12);}
+  .btn{width:100%;background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:11px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;}
+  .btn:hover{background:var(--green-dark);}
+  .btn:disabled{background:#ccc;cursor:not-allowed;}
+  .error{background:var(--red-light);color:var(--red);border-radius:var(--radius);padding:10px 12px;font-size:13px;margin-bottom:14px;display:none;word-break:break-word;}
+  .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:1.5rem;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="brand-name">RE<span>CRM</span></div>
+    <div class="brand-sub">Alpha Real Property — Team Login</div>
+  </div>
+  <div class="error" id="err"></div>
+  <div class="field"><label>Email address</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email"></div>
+  <div class="field"><label>Password</label><input type="password" id="password" placeholder="••••••••" autocomplete="current-password"></div>
+  <button class="btn" id="btn" onclick="doLogin()">Sign in</button>
+  <div class="note">Contact admin to get access.</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const err = document.getElementById('err');
+  const btn = document.getElementById('btn');
+  err.style.display = 'none';
+  if (!email || !password) { err.textContent = 'Please enter your email and password.'; err.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await signIn(email, password);
+  console.log('Login response:', { data, error });
+  if (error) {
+    err.textContent = 'Error: ' + error.message;
+    err.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
+  } else {
+    window.location.href = 'app.html';
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+checkSession().then(s => { if (s) window.location.href = 'app.html'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-mid:#9FE1CB;--amber:#BA7517;--amber-light:#FAEEDA;--red:#A32D2D;--red-light:#FCEBEB;--blue-light:#E6F1FB;--blue-text:#0C447C;--gray-light:#F1EFE8;--gray-text:#444441;--bg:#F7F6F2;--surface:#FFFFFF;--surface2:#F1EFE8;--border:rgba(0,0,0,0.1);--border-med:rgba(0,0,0,0.18);--text:#1a1a18;--text-muted:#6b6b67;--text-hint:#9a9a95;--radius:10px;--radius-lg:14px;--shadow-sm:0 1px 2px rgba(0,0,0,0.06);--shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 16px rgba(0,0,0,0.06);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;}
+.top-bar-wrap{position:sticky;top:0;z-index:10;}
+.datetime-bar{background:var(--green-dark);color:rgba(255,255,255,0.9);font-size:12px;font-weight:500;padding:5px 2rem;display:flex;align-items:center;gap:16px;letter-spacing:0.02em;}
+.datetime-bar .dt-date{opacity:0.85;}
+.datetime-bar .dt-time{font-weight:600;font-size:13px;}
+.datetime-bar .dt-sep{opacity:0.35;}
+.datetime-bar .dt-sender{margin-left:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:3px 10px;border-radius:20px;font-size:11px;}
+.datetime-bar .dt-sender-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;height:58px;}
+.brand{font-size:20px;font-weight:600;letter-spacing:-0.5px;}.brand span{color:var(--green);}
+.brand-sub{font-size:12px;color:var(--text-muted);margin-left:12px;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.user-chip{font-size:12px;color:var(--text-muted);background:var(--surface2);padding:5px 12px;border-radius:20px;}
+.main{max-width:1200px;margin:0 auto;padding:2rem;}
+.nav-tabs{display:flex;gap:2px;margin-bottom:1.5rem;background:var(--surface2);border-radius:var(--radius);padding:4px;width:fit-content;flex-wrap:wrap;}
+.nav-tab{font-size:13px;font-weight:500;padding:7px 18px;cursor:pointer;color:var(--text-muted);border:none;background:none;border-radius:8px;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
+.nav-tab.danger{color:#A32D2D;}
+.nav-tab.danger:hover{background:#FCEBEB;color:#A32D2D;}
+.nav-tab.danger.active{background:#FCEBEB;color:#A32D2D;}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:1.75rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm);}
+.stat-label{font-size:11px;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:600;color:var(--text);line-height:1;}
+.stat-val.green{color:var(--green);}.stat-val.amber{color:var(--amber);}.stat-val.red{color:var(--red);}
+.tab-row{display:flex;margin-bottom:1.25rem;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.tab{font-size:13px;font-weight:500;padding:9px 16px;cursor:pointer;color:var(--text-muted);border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:'DM Sans',sans-serif;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.toolbar{display:flex;gap:10px;margin-bottom:1rem;align-items:center;flex-wrap:wrap;}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:320px;}
+.search-wrap input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--border-med);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;}
+.search-wrap input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,0.12);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-hint);font-size:14px;pointer-events:none;}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;}
+.btn-primary:hover{background:var(--green-dark);}
+.btn-outline{background:none;color:var(--text-muted);border:1px solid var(--border-med);border-radius:var(--radius);padding:8px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-outline:hover{background:var(--surface2);}
+.btn-import{background:none;color:#0C447C;border:1px solid #B5D4F4;border-radius:var(--radius);padding:8px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-import:hover{background:#E6F1FB;}
+.drop-zone{border:2px dashed var(--border-med);border-radius:var(--radius-lg);padding:2.5rem 2rem;text-align:center;cursor:pointer;background:var(--surface2);position:relative;}
+.drop-zone:hover{border-color:var(--green);background:var(--green-light);}
+.import-preview{margin-top:1rem;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.import-preview-header{background:var(--surface2);padding:10px 14px;font-size:12px;font-weight:500;color:var(--text-muted);border-bottom:1px solid var(--border);}
+.import-row{padding:9px 14px;border-bottom:1px solid var(--border);font-size:13px;display:flex;align-items:center;gap:10px;}
+.import-row:last-child{border-bottom:none;}
+.import-result{padding:14px;border-radius:var(--radius);font-size:13px;margin-top:12px;background:var(--green-light);color:#085041;}
+.btn-signout{background:none;border:1px solid var(--border-med);border-radius:var(--radius);padding:6px 14px;font-size:12px;cursor:pointer;color:var(--text-muted);font-family:'DM Sans',sans-serif;}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:900px;}
+thead tr{background:var(--surface2);}
+th{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
+th:hover{color:var(--text);}th.sorted{color:var(--green);}th.no-sort{cursor:default;}
+.sort-arrow{display:inline-block;margin-left:4px;opacity:0.4;font-size:10px;}
+th.sorted .sort-arrow{opacity:1;color:var(--green);}
+td{font-size:13px;padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr.data-row{cursor:pointer;transition:background 0.1s;}
+tbody tr.data-row:hover td{background:#F7FBF9;}
+.table-footer{padding:10px 16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.sort-badge{background:var(--green-light);color:#085041;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:500;}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.badge-new{background:var(--blue-light);color:var(--blue-text);}
+.badge-contacted{background:var(--amber-light);color:#633806;}
+.badge-followup{background:var(--green-light);color:#085041;}
+.badge-hot{background:var(--red-light);color:#791F1F;}
+.badge-cold{background:var(--gray-light);color:var(--gray-text);}
+.badge-sold{background:#EAF3DE;color:#27500A;}
+.overdue{color:var(--red)!important;font-weight:600;}
+.due-today{color:var(--amber)!important;font-weight:600;}
+.price-val{color:var(--green);font-weight:500;}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--text-muted);}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:1.75rem;}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;box-shadow:var(--shadow-sm);}
+.dash-card-title{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;}
+.sender-card{background:linear-gradient(135deg,#F0FAF5,#E1F5EE);border:1px solid var(--green-mid);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.75rem;display:flex;align-items:center;gap:1.5rem;box-shadow:var(--shadow-sm);}
+.sender-icon{width:48px;height:48px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sender-info{flex:1;}
+.sender-label{font-size:11px;font-weight:600;color:var(--green-dark);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.sender-email{font-size:15px;font-weight:600;color:var(--text);}
+.sender-name{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.sender-status{display:flex;align-items:center;gap:6px;font-size:12px;color:#085041;background:var(--green-light);padding:4px 12px;border-radius:20px;font-weight:500;}
+.sender-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+.funnel{display:flex;flex-direction:column;gap:8px;}
+.funnel-row{display:flex;align-items:center;gap:10px;}
+.funnel-label{font-size:12px;color:var(--text-muted);width:80px;flex-shrink:0;}
+.funnel-bar-wrap{flex:1;background:var(--surface2);border-radius:4px;height:20px;overflow:hidden;}
+.funnel-bar{height:100%;border-radius:4px;}
+.funnel-count{font-size:12px;font-weight:600;color:var(--text);width:24px;text-align:right;}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:8px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
+.chart-bar{width:100%;background:var(--green-light);border-radius:4px 4px 0 0;min-height:2px;}
+.chart-bar-val{font-size:10px;font-weight:600;color:var(--green);}
+.chart-bar-label{font-size:10px;color:var(--text-muted);text-align:center;}
+.ring-wrap{position:relative;width:90px;height:90px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-size:20px;font-weight:600;color:var(--green);}
+.ring-sub{font-size:10px;color:var(--text-muted);}
+.conv-stats{flex:1;}
+.conv-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.conv-row:last-child{border-bottom:none;}
+.conv-val{font-weight:600;}
+.templates-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.tpl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow-sm);}
+.tpl-title{font-size:14px;font-weight:500;margin-bottom:5px;}
+.tpl-desc{font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5;}
+.tpl-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-gmail{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-gmail:hover{background:var(--green-dark);}
+.btn-copy{background:none;color:var(--green);border:1px solid var(--green);border-radius:var(--radius);padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-copy:hover{background:var(--green-light);}
+.tpl-hint{background:var(--surface2);border-radius:var(--radius);padding:12px 16px;font-size:12px;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.6;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:2rem 1rem;overflow-y:auto;}
+.modal{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:0 8px 40px rgba(0,0,0,0.18);width:100%;max-width:580px;animation:modalIn .18s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:16px;font-weight:600;}
+.modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:none;cursor:pointer;color:var(--text-muted);font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--surface2);}
+.modal-body{padding:1.25rem 1.5rem;}
+.form-section-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;margin-top:20px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.form-section-label:first-child{margin-top:0;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-grid .full{grid-column:1/-1;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:12px;color:var(--text-muted);font-weight:500;}
+.field input,.field select,.field textarea{font-size:13px;padding:8px 11px;border:1px solid var(--border-med);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,0.12);}
+.field textarea{resize:vertical;min-height:72px;}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;align-items:center;}
+.btn-cancel{background:none;border:1px solid var(--border-med);border-radius:var(--radius);padding:8px 16px;font-size:13px;cursor:pointer;color:var(--text);font-family:'DM Sans',sans-serif;}
+.btn-save{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-save:hover{background:var(--green-dark);}
+.btn-save:disabled{background:#aaa;cursor:not-allowed;}
+.btn-delete{background:none;border:1px solid #E24B4A;color:var(--red);border-radius:var(--radius);padding:8px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-right:auto;}
+.btn-delete:hover{background:var(--red-light);}
+.detail-view{max-width:760px;margin:0 auto;}
+.back-btn{background:none;border:none;color:var(--text-muted);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;margin-bottom:1.5rem;font-family:'DM Sans',sans-serif;}
+.back-btn:hover{color:var(--text);}
+.detail-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.25rem;}
+.detail-hero{padding:1.5rem;display:flex;gap:16px;align-items:flex-start;border-bottom:1px solid var(--border);}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;color:#085041;flex-shrink:0;}
+.detail-name{font-size:20px;font-weight:600;margin-bottom:6px;}
+.detail-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--text-muted);}
+.prop-band{background:linear-gradient(135deg,#F0FAF5,#E8F7F2);border-left:4px solid var(--green);padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:grid;grid-template-columns:2fr 1fr 1fr;gap:1.5rem;}
+.prop-item-label{font-size:11px;color:var(--green-dark);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.prop-item-val{font-size:14px;font-weight:500;}
+.prop-price{font-size:18px;font-weight:600;color:var(--green);}
+.detail-section{padding:1.25rem 1.5rem;}
+.detail-section+.detail-section{border-top:1px solid var(--border);}
+.section-heading{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.info-item{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;}
+.info-item-label{font-size:11px;color:var(--text-muted);margin-bottom:4px;}
+.info-item-val{font-size:13px;font-weight:500;word-break:break-word;}
+.notes-box{background:var(--surface2);border-radius:var(--radius);padding:14px;font-size:13px;line-height:1.65;}
+.call-list{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.call-list-header{background:var(--surface2);padding:9px 14px;font-size:12px;font-weight:500;color:var(--text-muted);border-bottom:1px solid var(--border);}
+.call-item{padding:12px 14px;border-bottom:1px solid var(--border);}
+.call-item:last-child{border-bottom:none;}
+.call-item-date{font-size:11px;color:var(--text-muted);margin-bottom:4px;}
+.call-item-note{font-size:13px;line-height:1.5;}
+.log-call-btn{background:none;border:1px solid var(--green);color:var(--green);border-radius:var(--radius);padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;margin-top:12px;font-family:'DM Sans',sans-serif;}
+.log-call-btn:hover{background:var(--green-light);}
+.icon-btn{width:34px;height:34px;border-radius:var(--radius);border:1px solid var(--border-med);background:none;cursor:pointer;color:var(--text-muted);font-size:16px;display:flex;align-items:center;justify-content:center;}
+.icon-btn:hover{background:var(--surface2);color:var(--text);}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.page-loading{display:flex;align-items:center;justify-content:center;height:60vh;font-size:14px;color:var(--text-muted);gap:10px;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1a18;color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;z-index:999;animation:fadeIn .2s ease;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.toast.error{background:var(--red);}
+.toast.success{background:var(--green-dark);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CAMPAIGN MODAL ── */
+.campaign-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:2rem 1rem;overflow-y:auto;}
+.campaign-modal{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:0 8px 40px rgba(0,0,0,0.18);width:100%;max-width:660px;animation:modalIn .18s ease;}
+.campaign-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem;}
+.campaign-stat{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;text-align:center;}
+.campaign-stat-val{font-size:24px;font-weight:600;color:var(--green);}
+.campaign-stat-label{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.segment-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+.segment-btn{background:none;border:1px solid var(--border-med);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text-muted);transition:all 0.15s;}
+.segment-btn:hover{border-color:var(--green);color:var(--green);}
+.segment-btn.active{background:var(--green);color:#fff;border-color:var(--green);}
+.template-select{width:100%;padding:10px 12px;border:1px solid var(--border-med);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none;margin-bottom:1rem;}
+.template-select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,0.12);}
+.recipient-list{max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:1rem;}
+.recipient-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:0.5px solid var(--border);font-size:13px;}
+.recipient-item:last-child{border-bottom:none;}
+.recipient-check{width:16px;height:16px;cursor:pointer;accent-color:var(--green);}
+.recipient-status{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;white-space:nowrap;}
+.rs-pending{background:var(--surface2);color:var(--text-muted);}
+.rs-sending{background:var(--amber-light);color:#633806;}
+.rs-sent{background:var(--green-light);color:#085041;}
+.rs-failed{background:var(--red-light);color:var(--red);}
+.btn-email-campaign{background:none;color:#0C447C;border:1px solid #B5D4F4;border-radius:var(--radius);padding:8px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-email-campaign:hover{background:#E6F1FB;}
+.preview-box{background:var(--surface2);border-radius:var(--radius);padding:14px;font-size:12px;line-height:1.7;color:var(--text-muted);margin-bottom:1rem;max-height:100px;overflow-y:auto;white-space:pre-wrap;}
+.sender-info-box{background:var(--green-light);border-radius:var(--radius);padding:10px 14px;font-size:12px;color:#085041;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{margin-bottom:1rem;}
+.progress-label{font-size:12px;color:var(--text-muted);margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-bar-outer{background:var(--surface2);border-radius:20px;height:8px;overflow:hidden;}
+.progress-bar-inner{height:100%;background:var(--green);border-radius:20px;transition:width 0.3s ease;}
+
+/* ── DELETE ALL ── */
+.delete-all-view{max-width:520px;margin:0 auto;padding-top:1rem;}
+.danger-card{background:var(--surface);border:1px solid #E8C4C4;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);}
+.danger-card-header{background:#FDF3F3;border-bottom:1px solid #E8C4C4;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:12px;}
+.danger-icon{width:40px;height:40px;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.danger-title{font-size:16px;font-weight:600;color:var(--red);}
+.danger-subtitle{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.danger-body{padding:1.5rem;}
+.danger-warning{background:#FDF3F3;border:1px solid #E8C4C4;border-radius:var(--radius);padding:14px 16px;font-size:13px;color:#7A2020;line-height:1.6;margin-bottom:1.25rem;}
+.danger-count{font-size:32px;font-weight:600;color:var(--red);text-align:center;padding:1rem;background:var(--surface2);border-radius:var(--radius);margin-bottom:1.25rem;}
+.danger-count span{display:block;font-size:12px;font-weight:400;color:var(--text-muted);margin-top:4px;}
+.danger-confirm-field{margin-bottom:1.25rem;}
+.danger-confirm-field label{display:block;font-size:12px;color:var(--text-muted);font-weight:500;margin-bottom:6px;}
+.danger-confirm-field input{width:100%;padding:9px 12px;border:1px solid var(--border-med);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+.danger-confirm-field input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(163,45,45,0.12);}
+.btn-delete-all{width:100%;background:var(--red);color:#fff;border:none;border-radius:var(--radius);padding:11px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;opacity:0.4;pointer-events:none;transition:opacity 0.2s;}
+.btn-delete-all.enabled{opacity:1;pointer-events:all;}
+.btn-delete-all.enabled:hover{background:#7A2020;}
+.danger-footer{padding:1rem 1.5rem;border-top:1px solid #E8C4C4;background:#FDF3F3;font-size:12px;color:var(--text-muted);text-align:center;}
+
+@media(max-width:768px){.main{padding:1rem;}.stats-row{grid-template-columns:repeat(2,1fr);}.dash-grid{grid-template-columns:1fr;}.templates-grid{grid-template-columns:1fr;}.prop-band,.info-grid{grid-template-columns:1fr 1fr;}.form-grid{grid-template-columns:1fr;}.form-grid .full{grid-column:1;}.sender-card{flex-direction:column;text-align:center;}}
+</style>
+</head>
+<body>
+
+<div class="top-bar-wrap">
+<div class="datetime-bar">
+  <span class="dt-date" id="dt-date">—</span>
+  <span class="dt-sep">|</span>
+  <span class="dt-time" id="dt-time">—</span>
+  <span class="dt-sender">
+    <span class="dt-sender-dot"></span>
+    Sending from: enquiry@alpharealproperty.com.au
+  </span>
+</div>
+<header class="header">
+  <span class="brand">Alpha<span>CRM</span></span>
+  <span class="brand-sub">House &amp; Land Enquiries</span>
+  <div class="header-right">
+    <span class="user-chip" id="user-email">Loading…</span>
+    <button class="btn-import" onclick="openImport()">&#8593; Import CSV</button>
+    <button class="btn-email-campaign" onclick="openCampaign()">&#9993; Email Campaign</button>
+    <button class="btn-outline" onclick="exportCSV()">&#8595; Export CSV</button>
+    <button class="btn-primary" onclick="openAdd()">&#43; Add enquiry</button>
+    <button class="btn-signout" onclick="signOut()">Sign out</button>
+  </div>
+</header>
+</div>
+<main class="main" id="main">
+  <div class="page-loading">Loading CRM…</div>
+</main>
+<div id="modal-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script>
+// ── RESEND CONFIG ──────────────────────────────────────
+var RESEND_API_KEY = 're_2KrmTeqH_PrAFaovWtS4dBD1WMpmTKpc9';
+var RESEND_FROM    = 'Properties <enquiry@alpharealproperty.com.au>';
+var RESEND_FROM_EMAIL = 'enquiry@alpharealproperty.com.au';
+var SEND_RATE_MS   = 1200; // 1.2 seconds between emails — safe rate
+
+// ── STATE ──────────────────────────────────────────────
+var enquiries = [];
+var currentView = 'list';
+var mainTab = 'enquiries';
+var detailId = null;
+var filterStatus = 'all';
+var searchQ = '';
+var editId = null;
+var modalData = {};
+var logCallId = null;
+var sortCol = 'created_at';
+var sortDir = 'desc';
+var showCampaign = false;
+var campaignSegment = 'all';
+var campaignTemplateIdx = 0;
+var selectedRecipients = [];
+var showImport = false;
+var importPreview = [];
+var deleteAllConfirm = '';
+var isSending = false;
+var sendProgress = {sent:0,failed:0,total:0};
+
+var STATUS_OPTIONS = ['new','contacted','followup','hot','cold','sold'];
+var STATUS_LABEL = {new:'New',contacted:'Contacted',followup:'Follow-up',hot:'Hot Lead',cold:'Cold',sold:'Sold'};
+var STATUS_BADGE = {new:'badge-new',contacted:'badge-contacted',followup:'badge-followup',hot:'badge-hot',cold:'badge-cold',sold:'badge-sold'};
+var SOURCE_OPTIONS = ['Domain.com.au','REA Group','Referral','Walk-in','Website','Other'];
+var COLS = [
+  {key:'name',label:'Name'},{key:'phone',label:'Phone',noSort:true},{key:'suburb',label:'Suburb'},
+  {key:'builder',label:'Builder'},{key:'prop_price',label:'Price',noSort:true},
+  {key:'last_call',label:'Last call'},{key:'next_call',label:'Next call'},
+  {key:'created_at',label:'Date added'},{key:'status',label:'Status'}
+];
+
+var TEMPLATES = [
+  {icon:'&#128075;',title:'New enquiry follow-up',desc:'Send within 1 hour of receiving a Domain.com.au enquiry',subject:'Thank you for your enquiry — Alpha Real Property',body:'Hi {name},\n\nThank you for your enquiry about our house and land packages. I\'d love to help you find your perfect home.\n\nI\'ve noted your interest in {suburb} and would love to discuss our available packages that match your needs.\n\nWould you be available for a quick 10-minute call this week?\n\nKind regards,\nProperties\nAlpha Real Property\nenquiry@alpharealproperty.com.au'},
+  {icon:'&#127968;',title:'Send property details',desc:'Follow up with specific property information and pricing',subject:'Property details — Alpha Real Property',body:'Hi {name},\n\nAs discussed, I wanted to follow up regarding the house and land packages available in {suburb}.\n\nWe have some fantastic options that I think you\'ll love. I\'d love to arrange a time for you to view the display home.\n\nAre you available this weekend?\n\nKind regards,\nProperties\nAlpha Real Property\nenquiry@alpharealproperty.com.au'},
+  {icon:'&#128336;',title:'Follow-up after no response',desc:'Send 3–5 days after no reply to your initial contact',subject:'Just checking in — Alpha Real Property',body:'Hi {name},\n\nI just wanted to follow up on my previous message regarding house and land packages in {suburb}.\n\nWe currently have some great packages available that match your criteria. I\'d hate for you to miss out.\n\nFeel free to reply to this email or call us any time.\n\nKind regards,\nProperties\nAlpha Real Property\nenquiry@alpharealproperty.com.au'},
+  {icon:'&#127881;',title:'Contract congratulations',desc:'Send when a client signs their contract',subject:'Congratulations on your new home! — Alpha Real Property',body:'Hi {name},\n\nCongratulations! We are absolutely thrilled to welcome you to your new home journey.\n\nYour contract has been sent to your solicitor and we will be in touch with next steps shortly.\n\nWarm regards,\nProperties\nAlpha Real Property\nenquiry@alpharealproperty.com.au'},
+  {icon:'&#10060;',title:'Re-engage cold lead',desc:'Send to leads that have gone quiet after 30+ days',subject:'New packages just listed — Alpha Real Property',body:'Hi {name},\n\nI hope you\'re well! We\'ve just listed some exciting new house and land packages in {suburb} that I thought you\'d love to hear about.\n\nAre you still in the market? I\'d love to catch up and show you what\'s new.\n\nKind regards,\nProperties\nAlpha Real Property\nenquiry@alpharealproperty.com.au'},
+  {icon:'&#128176;',title:'Price drop notification',desc:'Notify leads about a price reduction on a property',subject:'Great news on pricing — Alpha Real Property',body:'Hi {name},\n\nGreat news! We\'ve just had a price reduction on one of our house and land packages in {suburb} that I think you\'ll be very interested in.\n\nGiven your interest in this area, I wanted to make sure you heard about it first. Shall we arrange a time to discuss?\n\nKind regards,\nProperties\nAlpha Real Property\nenquiry@alpharealproperty.com.au'}
+];
+
+function today(){return new Date().toISOString().slice(0,10);}
+function fmt(d){if(!d)return'—';var s=String(d).slice(0,10).split('-');return s[2]+'/'+s[1]+'/'+s[0];}
+function initials(n){return n.split(' ').map(function(w){return w[0];}).filter(Boolean).slice(0,2).join('').toUpperCase();}
+function dateClass(d){if(!d)return'';var t=today(),s=String(d).slice(0,10);if(s<t)return'overdue';if(s===t)return'due-today';return'';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(msg,type){var el=document.createElement('div');el.className='toast'+(type?' '+type:'');el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.remove();},4000);}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+// Personalise template body — replace {name}, {suburb}, {budget}
+function personalise(body,recipient){
+  return body
+    .replace(/\{name\}/gi, recipient.name||'there')
+    .replace(/\{suburb\}/gi, recipient.suburb||'your area')
+    .replace(/\{budget\}/gi, recipient.budget||'your budget')
+    .replace(/\{builder\}/gi, recipient.builder||'our builder');
+}
+
+// ── LIVE CLOCK ─────────────────────────────────────────
+function updateClock(){
+  var now=new Date();
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var h=now.getHours(),m=String(now.getMinutes()).padStart(2,'0'),s=String(now.getSeconds()).padStart(2,'0');
+  var ampm=h>=12?'PM':'AM';h=h%12||12;
+  var dEl=document.getElementById('dt-date'),tEl=document.getElementById('dt-time');
+  if(dEl)dEl.textContent=days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
+  if(tEl)tEl.textContent=h+':'+m+':'+s+' '+ampm;
+}
+updateClock();setInterval(updateClock,1000);
+
+async function init(){
+  try{
+    var session=await Promise.race([checkSession(),new Promise(function(r){setTimeout(function(){r(true);},5000);})]);
+    if(!session){window.location.href="index.html";return;}
+    var user=await getUser();
+    var emailEl=document.getElementById("user-email");
+    if(emailEl)emailEl.textContent=user&&user.email?user.email:"";
+    await loadEnquiries();
+  }catch(err){
+    console.error("Init error:",err);
+    document.getElementById("main").innerHTML="<div class=empty-state>Error loading. Please <a href=index.html>sign in again</a>.</div>";
+  }
+}
+async function loadEnquiries(){
+  try{enquiries=await getEnquiries();}catch(e){console.error(e);enquiries=[];}
+  render();
+}
+
+function getStats(){
+  return{total:enquiries.length,
+    hot:enquiries.filter(function(x){return x.status==='hot';}).length,
+    dueToday:enquiries.filter(function(x){return x.next_call&&String(x.next_call).slice(0,10)===today();}).length,
+    overdue:enquiries.filter(function(x){return x.next_call&&String(x.next_call).slice(0,10)<today()&&x.status!=='sold';}).length,
+    sold:enquiries.filter(function(x){return x.status==='sold';}).length};
+}
+
+function sortedFiltered(){
+  var rows=enquiries.filter(function(e){
+    var q=searchQ.toLowerCase();
+    var ms=!q||[e.name,e.suburb,e.phone,e.email,e.builder||'',e.prop_address||'',e.prop_price||''].some(function(v){return(v||'').toLowerCase().indexOf(q)>=0;});
+    return ms&&(filterStatus==='all'||e.status===filterStatus);
+  });
+  rows.sort(function(a,b){
+    var av=a[sortCol]||'',bv=b[sortCol]||'';
+    if(av<bv)return sortDir==='asc'?-1:1;
+    if(av>bv)return sortDir==='asc'?1:-1;
+    return 0;
+  });
+  return rows;
+}
+
+function setSort(col){
+  if(sortCol===col)sortDir=sortDir==='asc'?'desc':'asc';
+  else{sortCol=col;sortDir=col==='created_at'?'desc':'asc';}
+  render();
+}
+function sortArrow(col){if(sortCol!==col)return'<span class="sort-arrow">&#8597;</span>';return'<span class="sort-arrow">'+(sortDir==='asc'?'&#8593;':'&#8595;')+'</span>';}
+
+function render(){
+  var html;
+  if(currentView==='detail') html=renderDetail();
+  else if(mainTab==='dashboard') html=renderDashboard();
+  else if(mainTab==='templates') html=renderTemplates();
+  else if(mainTab==='deleteall') html=renderDeleteAll();
+  else html=renderList();
+  document.getElementById('main').innerHTML=html;
+  var mr=document.getElementById('modal-root');
+  if(showCampaign) mr.innerHTML=renderCampaignModal();
+  else if(showImport) mr.innerHTML=renderImportModal();
+  else if(editId!==null) mr.innerHTML=renderFormModal();
+  else if(logCallId!==null) mr.innerHTML=renderLogModal();
+  else mr.innerHTML='';
+}
+
+function navTabsHTML(){
+  return'<div class="nav-tabs">'
+    +'<button class="nav-tab'+(mainTab==='enquiries'?' active':'')+'" onclick="mainTab=\'enquiries\';currentView=\'list\';render()">&#128198; Enquiries</button>'
+    +'<button class="nav-tab'+(mainTab==='dashboard'?' active':'')+'" onclick="mainTab=\'dashboard\';render()">&#128200; Dashboard</button>'
+    +'<button class="nav-tab'+(mainTab==='templates'?' active':'')+'" onclick="mainTab=\'templates\';render()">&#128140; Email Templates</button>'
+    +'<button class="nav-tab danger'+(mainTab==='deleteall'?' active':'')+'" onclick="mainTab=\'deleteall\';deleteAllConfirm=\'\';render()">&#128465; Delete All Clients</button>'
+    +'</div>';
+}
+
+// ── LIST VIEW ──────────────────────────────────────────
+function renderList(){
+  var s=getStats();var rows=sortedFiltered();
+  var sortLabels={created_at:'Date added',name:'Name',suburb:'Suburb',builder:'Builder',last_call:'Last call',next_call:'Next call',status:'Status'};
+  var html=navTabsHTML();
+  html+='<div class="stats-row">'
+    +'<div class="stat-card"><div class="stat-label">Total enquiries</div><div class="stat-val">'+s.total+'</div></div>'
+    +'<div class="stat-card"><div class="stat-label">Hot leads</div><div class="stat-val red">'+s.hot+'</div></div>'
+    +'<div class="stat-card"><div class="stat-label">Due today</div><div class="stat-val amber">'+s.dueToday+'</div></div>'
+    +'<div class="stat-card"><div class="stat-label">Overdue calls</div><div class="stat-val'+(s.overdue>0?' red':'')+'">' +s.overdue+'</div></div>'
+    +'<div class="stat-card"><div class="stat-label">Sold</div><div class="stat-val green">'+s.sold+'</div></div>'
+    +'</div>';
+  html+='<div class="tab-row">';
+  [['all','All'],['new','New'],['hot','Hot'],['followup','Follow-up'],['contacted','Contacted'],['cold','Cold'],['sold','Sold']].forEach(function(t){
+    html+='<button class="tab'+(filterStatus===t[0]?' active':'')+'" onclick="filterStatus=\''+t[0]+'\';render()">'+t[1]+'</button>';
+  });
+  html+='</div>';
+  html+='<div class="toolbar"><div class="search-wrap"><span class="search-icon">&#128269;</span><input type="text" placeholder="Search name, suburb, builder…" oninput="searchQ=this.value;render()" value="'+esc(searchQ)+'"></div></div>';
+  html+='<div class="table-card"><div class="table-wrap"><table><thead><tr>';
+  COLS.forEach(function(c){
+    if(c.noSort) html+='<th class="no-sort">'+c.label+'</th>';
+    else html+='<th class="'+(sortCol===c.key?'sorted':'')+'" onclick="setSort(\''+c.key+'\')">'+c.label+sortArrow(c.key)+'</th>';
+  });
+  html+='</tr></thead><tbody>';
+  if(!rows.length){html+='<tr><td colspan="9"><div class="empty-state">No enquiries found.</div></td></tr>';}
+  else rows.forEach(function(e){
+    html+='<tr class="data-row" onclick="openDetail('+e.id+')">'
+      +'<td style="font-weight:500">'+esc(e.name)+'</td>'
+      +'<td>'+esc(e.phone||'—')+'</td>'
+      +'<td>'+esc(e.suburb||'—')+'</td>'
+      +'<td>'+esc(e.builder||'—')+'</td>'
+      +'<td class="'+(e.prop_price?'price-val':'')+'">'+esc(e.prop_price||'—')+'</td>'
+      +'<td>'+fmt(e.last_call)+'</td>'
+      +'<td class="'+dateClass(e.next_call)+'">'+fmt(e.next_call)+'</td>'
+      +'<td style="color:var(--text-muted);font-size:12px">'+fmt(e.created_at)+'</td>'
+      +'<td><span class="badge '+STATUS_BADGE[e.status]+'">'+STATUS_LABEL[e.status]+'</span></td>'
+      +'</tr>';
+  });
+  html+='</tbody></table></div>';
+  html+='<div class="table-footer"><span>'+rows.length+' of '+enquiries.length+' enquiries</span>'
+    +'<span>Sorted by <span class="sort-badge">'+(sortLabels[sortCol]||sortCol)+' '+(sortDir==='desc'?'&#8595;':'&#8593;')+'</span></span></div></div>';
+  return html;
+}
+
+// ── DASHBOARD ──────────────────────────────────────────
+function renderDashboard(){
+  var e=enquiries;var total=e.length||1;
+  var sc={new:0,contacted:0,followup:0,hot:0,cold:0,sold:0};
+  e.forEach(function(x){sc[x.status]=(sc[x.status]||0)+1;});
+  var maxCount=Math.max.apply(null,Object.keys(sc).map(function(k){return sc[k];}));if(maxCount===0)maxCount=1;
+  var convRate=Math.round((sc.sold/total)*100);
+  var months=[];
+  for(var i=5;i>=0;i--){
+    var d=new Date();d.setMonth(d.getMonth()-i);
+    var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    var label=d.toLocaleDateString('en-AU',{month:'short'});
+    var count=e.filter(function(x){return x.created_at&&String(x.created_at).slice(0,7)===key;}).length;
+    months.push({label:label,count:count});
+  }
+  var maxMonth=Math.max.apply(null,months.map(function(m){return m.count;}))||1;
+  var overdue=e.filter(function(x){return x.next_call&&String(x.next_call).slice(0,10)<today()&&x.status!=='sold';}).length;
+  var dueToday=e.filter(function(x){return x.next_call&&String(x.next_call).slice(0,10)===today();}).length;
+  var budgets=e.filter(function(x){return x.budget;}).map(function(x){return parseInt(x.budget.replace(/[^0-9]/g,''));}).filter(Boolean);
+  var avgBudget=budgets.length?'$'+Math.round(budgets.reduce(function(a,b){return a+b;},0)/budgets.length).toLocaleString():'—';
+  var funnelColors={new:'#B5D4F4',contacted:'#FAC775',followup:'#9FE1CB',hot:'#F7C1C1',cold:'#D3D1C7',sold:'#C0DD97'};
+  var funnelLabels={new:'New',contacted:'Contacted',followup:'Follow-up',hot:'Hot Lead',cold:'Cold',sold:'Sold'};
+  var circumference=2*Math.PI*36;
+  var dashArr=Math.round(circumference*convRate/100)+' '+Math.round(circumference);
+  var withEmail=enquiries.filter(function(x){return x.email;}).length;
+  var html=navTabsHTML();
+
+  // Sender card
+  html+='<div class="sender-card">'
+    +'<div class="sender-icon">&#9993;</div>'
+    +'<div class="sender-info">'
+    +'<div class="sender-label">&#128140; Mass Email — Sending From</div>'
+    +'<div class="sender-email">enquiry@alpharealproperty.com.au</div>'
+    +'<div class="sender-name">Display name: Properties &nbsp;·&nbsp; Via Resend (alpharealproperty.com.au)</div>'
+    +'</div>'
+    +'<div class="sender-status"><span class="sender-dot"></span> Active &amp; Verified</div>'
+    +'<button class="btn-primary" style="margin-left:1rem;white-space:nowrap" onclick="openCampaign()">&#9993; Send Campaign</button>'
+    +'</div>';
+
+  html+='<div class="dash-grid">';
+  html+='<div class="dash-card"><div class="dash-card-title">&#128200; Pipeline by status</div><div class="funnel">';
+  Object.keys(funnelLabels).forEach(function(k){
+    var pct=Math.round((sc[k]/maxCount)*100);
+    html+='<div class="funnel-row"><span class="funnel-label">'+funnelLabels[k]+'</span><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:'+pct+'%;background:'+funnelColors[k]+'"></div></div><span class="funnel-count">'+sc[k]+'</span></div>';
+  });
+  html+='</div></div>';
+  html+='<div class="dash-card"><div class="dash-card-title">&#128197; Monthly enquiries</div><div class="chart-bars">';
+  months.forEach(function(m){
+    var h=Math.round((m.count/maxMonth)*100);
+    html+='<div class="chart-bar-wrap"><span class="chart-bar-val">'+(m.count||'')+'</span><div class="chart-bar" style="height:'+h+'%"></div><span class="chart-bar-label">'+m.label+'</span></div>';
+  });
+  html+='</div></div>';
+  html+='<div class="dash-card"><div class="dash-card-title">&#127937; Conversion &amp; summary</div>'
+    +'<div style="display:flex;align-items:center;gap:1.5rem">'
+    +'<div class="ring-wrap"><svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" fill="none" stroke="#F1EFE8" stroke-width="10"/><circle cx="45" cy="45" r="36" fill="none" stroke="#1D9E75" stroke-width="10" stroke-dasharray="'+dashArr+'" stroke-linecap="round"/></svg>'
+    +'<div class="ring-center"><span class="ring-pct">'+convRate+'%</span><span class="ring-sub">sold</span></div></div>'
+    +'<div class="conv-stats">'
+    +'<div class="conv-row"><span>Total</span><span class="conv-val">'+total+'</span></div>'
+    +'<div class="conv-row"><span>Hot leads</span><span class="conv-val" style="color:var(--red)">'+sc.hot+'</span></div>'
+    +'<div class="conv-row"><span>Have email</span><span class="conv-val" style="color:var(--green)">'+withEmail+'</span></div>'
+    +'<div class="conv-row"><span>Overdue</span><span class="conv-val" style="color:var(--red)">'+overdue+'</span></div>'
+    +'<div class="conv-row"><span>Due today</span><span class="conv-val" style="color:var(--amber)">'+dueToday+'</span></div>'
+    +'<div class="conv-row"><span>Avg budget</span><span class="conv-val">'+avgBudget+'</span></div>'
+    +'</div></div></div>';
+  html+='</div>';
+  return html;
+}
+
+// ── TEMPLATES ──────────────────────────────────────────
+function renderTemplates(){
+  var html=navTabsHTML();
+  html+='<div class="tpl-hint">&#128161; Templates use <strong>{name}</strong>, <strong>{suburb}</strong>, <strong>{budget}</strong> — these are automatically personalised per recipient when sending a campaign via Resend.</div>';
+  html+='<div class="templates-grid">';
+  TEMPLATES.forEach(function(t,i){
+    html+='<div class="tpl-card"><div class="tpl-title">'+t.icon+' '+esc(t.title)+'</div><div class="tpl-desc">'+esc(t.desc)+'</div><div class="tpl-btns"><button class="btn-gmail" onclick="openCampaignWithTemplate('+i+')">&#9993; Send Campaign</button><button class="btn-copy" onclick="copyTpl('+i+')">&#128203; Copy</button></div></div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function openCampaignWithTemplate(i){campaignTemplateIdx=i;openCampaign();}
+function copyTpl(i){navigator.clipboard.writeText(TEMPLATES[i].body).then(function(){toast('Template copied!');});}
+
+// ── DETAIL VIEW ────────────────────────────────────────
+function renderDetail(){
+  var e=enquiries.find(function(x){return x.id===detailId;});
+  if(!e)return'';
+  var hasProp=e.prop_address||e.prop_price||e.builder;
+  var html='<div class="detail-view">';
+  html+='<button class="back-btn" onclick="backToList()">&#8592; Back to all enquiries</button>';
+  html+='<div class="detail-card"><div class="detail-hero"><div class="avatar">'+initials(e.name)+'</div>'
+    +'<div style="flex:1;min-width:0"><div class="detail-name">'+esc(e.name)+'</div>'
+    +'<div class="detail-meta"><span>'+esc(e.suburb||'—')+'</span>&nbsp;&middot;&nbsp;<span class="badge '+STATUS_BADGE[e.status]+'">'+STATUS_LABEL[e.status]+'</span>'+(e.budget?'&nbsp;&middot;&nbsp;Budget: <strong>'+esc(e.budget)+'</strong>':'')+'</div></div>'
+    +'<button class="icon-btn" onclick="openEdit('+e.id+')">&#9998;</button></div>';
+  if(hasProp){
+    html+='<div class="prop-band"><div><div class="prop-item-label">&#127968; Address</div><div class="prop-item-val" style="font-size:12px">'+esc(e.prop_address||'—')+'</div></div>'
+      +'<div><div class="prop-item-label">&#128178; Price</div><div class="prop-price">'+esc(e.prop_price||'—')+'</div></div>'
+      +'<div><div class="prop-item-label">&#127959; Builder</div><div class="prop-item-val">'+esc(e.builder||'—')+'</div></div></div>';
+  }
+  html+='<div class="detail-section"><div class="section-heading">Contact details</div><div class="info-grid">'
+    +'<div class="info-item"><div class="info-item-label">Phone</div><div class="info-item-val">'+esc(e.phone||'—')+'</div></div>'
+    +'<div class="info-item"><div class="info-item-label">Email</div><div class="info-item-val" style="font-size:12px">'+esc(e.email||'—')+'</div></div>'
+    +'<div class="info-item"><div class="info-item-label">Budget</div><div class="info-item-val">'+esc(e.budget||'—')+'</div></div>'
+    +'<div class="info-item"><div class="info-item-label">Last call</div><div class="info-item-val">'+fmt(e.last_call)+'</div></div>'
+    +'<div class="info-item"><div class="info-item-label">Next call due</div><div class="info-item-val '+dateClass(e.next_call)+'">'+fmt(e.next_call)+'</div></div>'
+    +'<div class="info-item"><div class="info-item-label">Date added</div><div class="info-item-val">'+fmt(e.created_at)+'</div></div>'
+    +'</div></div>';
+  if(e.notes) html+='<div class="detail-section"><div class="section-heading">Notes</div><div class="notes-box">'+esc(e.notes)+'</div></div>';
+  html+='</div>';
+  html+='<div class="detail-card"><div class="detail-section" style="padding-bottom:0"><div class="section-heading">Call history</div></div>'
+    +'<div class="call-list"><div class="call-list-header">'+((e.calls||[]).length)+' calls logged</div>';
+  if(!(e.calls||[]).length) html+='<div style="padding:1.5rem;text-align:center;font-size:13px;color:var(--text-muted)">No calls logged yet.</div>';
+  else (e.calls||[]).forEach(function(c){html+='<div class="call-item"><div class="call-item-date">&#128197; '+fmt(c.call_date)+'</div><div class="call-item-note">'+esc(c.note)+'</div></div>';});
+  html+='</div><div style="padding:0 1.25rem 1.25rem"><button class="log-call-btn" onclick="openLogCall('+e.id+')">&#128222; Log a call</button></div></div>';
+  html+='</div>';
+  return html;
+}
+
+// ── MODALS ─────────────────────────────────────────────
+function renderFormModal(){
+  var m=modalData;var isEdit=editId>0;
+  return'<div class="modal-overlay" onclick="if(event.target===this)closeModal()">'
+    +'<div class="modal"><div class="modal-header"><span class="modal-title">'+(isEdit?'Edit enquiry':'New enquiry')+'</span><button class="modal-close" onclick="closeModal()">&#10005;</button></div>'
+    +'<div class="modal-body">'
+    +'<div class="form-section-label">Contact details</div><div class="form-grid">'
+    +'<div class="field full"><label>Full name *</label><input id="f-name" value="'+esc(m.name||'')+'" placeholder="e.g. Sarah Mitchell"></div>'
+    +'<div class="field"><label>Phone</label><input id="f-phone" value="'+esc(m.phone||'')+'" placeholder="04xx xxx xxx"></div>'
+    +'<div class="field"><label>Email</label><input id="f-email" value="'+esc(m.email||'')+'" placeholder="email@example.com"></div>'
+    +'<div class="field"><label>Suburb</label><input id="f-suburb" value="'+esc(m.suburb||'')+'" placeholder="e.g. Oran Park"></div>'
+    +'<div class="field"><label>Budget</label><input id="f-budget" value="'+esc(m.budget||'')+'" placeholder="e.g. $750,000"></div>'
+    +'<div class="field"><label>Source</label><select id="f-source">'+SOURCE_OPTIONS.map(function(s){return'<option'+(((m.source||'Domain.com.au')===s)?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>'
+    +'<div class="field"><label>Status</label><select id="f-status">'+STATUS_OPTIONS.map(function(s){return'<option value="'+s+'"'+(m.status===s?' selected':'')+'>'+STATUS_LABEL[s]+'</option>';}).join('')+'</select></div>'
+    +'<div class="field"><label>Last call</label><input type="date" id="f-lastcall" value="'+esc(m.last_call||'')+'"></div>'
+    +'<div class="field"><label>Next call due</label><input type="date" id="f-nextcall" value="'+esc(m.next_call||'')+'"></div>'
+    +'</div><div class="form-section-label">Property details</div><div class="form-grid">'
+    +'<div class="field full"><label>&#127968; Property address</label><input id="f-propaddress" value="'+esc(m.prop_address||'')+'" placeholder="e.g. Lot 22, Hartley Circuit, Oran Park NSW 2570"></div>'
+    +'<div class="field"><label>&#128178; Package price</label><input id="f-propprice" value="'+esc(m.prop_price||'')+'" placeholder="e.g. $742,900"></div>'
+    +'<div class="field"><label>&#127959; Builder</label><input id="f-builder" value="'+esc(m.builder||'')+'" placeholder="e.g. Metricon Homes"></div>'
+    +'</div><div class="form-section-label">Notes</div><div class="form-grid"><div class="field full"><textarea id="f-notes" placeholder="Requirements, preferences, summary…">'+esc(m.notes||'')+'</textarea></div></div>'
+    +'</div><div class="modal-footer">'
+    +(isEdit?'<button class="btn-delete" onclick="doDelete('+editId+')">&#128465; Delete</button>':'')
+    +'<button class="btn-cancel" onclick="closeModal()">Cancel</button>'
+    +'<button class="btn-save" id="btn-save" onclick="doSave()">Save enquiry</button>'
+    +'</div></div></div>';
+}
+
+function renderLogModal(){
+  return'<div class="modal-overlay" onclick="if(event.target===this){logCallId=null;render()}">'
+    +'<div class="modal" style="max-width:420px"><div class="modal-header"><span class="modal-title">&#128222; Log a call</span><button class="modal-close" onclick="logCallId=null;render()">&#10005;</button></div>'
+    +'<div class="modal-body"><div class="form-section-label" style="margin-top:0">Today — '+fmt(today())+'</div>'
+    +'<div class="field"><label>Call notes</label><textarea id="log-note" placeholder="What was discussed? Next steps?" style="min-height:90px"></textarea></div>'
+    +'</div><div class="modal-footer"><button class="btn-cancel" onclick="logCallId=null;render()">Cancel</button><button class="btn-save" onclick="doLogCall()">Save call</button></div></div></div>';
+}
+
+function openDetail(id){detailId=id;currentView='detail';render();window.scrollTo(0,0);}
+function backToList(){currentView='list';detailId=null;render();}
+function openAdd(){editId=-1;modalData={name:'',phone:'',email:'',suburb:'',budget:'',source:'Domain.com.au',status:'new',last_call:'',next_call:'',notes:'',prop_address:'',prop_price:'',builder:''};render();}
+function openEdit(id){var e=enquiries.find(function(x){return x.id===id;});editId=id;modalData=Object.assign({},e);render();}
+function closeModal(){editId=null;render();}
+function openLogCall(id){logCallId=id;render();}
+
+async function doSave(){
+  function g(id){return(document.getElementById(id)||{}).value||'';}
+  var data={name:g('f-name').trim(),phone:g('f-phone'),email:g('f-email'),suburb:g('f-suburb'),budget:g('f-budget'),source:g('f-source'),status:g('f-status'),last_call:g('f-lastcall')||null,next_call:g('f-nextcall')||null,notes:g('f-notes'),prop_address:g('f-propaddress'),prop_price:g('f-propprice'),builder:g('f-builder')};
+  if(!data.name){alert('Please enter a name.');return;}
+  var btn=document.getElementById('btn-save');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Saving…';}
+  var ok;
+  if(editId>0) ok=await updateEnquiry(editId,data);
+  else ok=await addEnquiry(data);
+  editId=null;
+  toast(ok?'Saved ✓':'Something went wrong',ok?'':'error');
+  await loadEnquiries();
+}
+
+async function doDelete(id){
+  if(!confirm('Delete this enquiry?'))return;
+  editId=null;await deleteEnquiry(id);
+  currentView='list';detailId=null;
+  toast('Deleted');await loadEnquiries();
+}
+
+async function doLogCall(){
+  var note=(document.getElementById('log-note')||{}).value||'';
+  await addCall(logCallId,note);logCallId=null;
+  toast('Call logged ✓');await loadEnquiries();
+}
+
+// ── EMAIL CAMPAIGN (RESEND) ────────────────────────────
+function openCampaign(){
+  showCampaign=true;
+  if(!isSending){
+    updateCampaignRecipients();
+    sendProgress={sent:0,failed:0,total:0};
+  }
+  render();
+}
+function closeCampaign(){
+  if(isSending){if(!confirm('A campaign is currently sending. Are you sure you want to close?'))return;}
+  showCampaign=false;isSending=false;render();
+}
+
+function updateCampaignRecipients(){
+  selectedRecipients=enquiries.filter(function(e){
+    if(!e.email)return false;
+    if(campaignSegment==='all')return true;
+    return e.status===campaignSegment;
+  }).map(function(e){return{id:e.id,name:e.name,email:e.email,suburb:e.suburb||'',budget:e.budget||'',builder:e.builder||'',selected:true,status:'pending'};});
+}
+
+function setCampaignSegment(seg){campaignSegment=seg;updateCampaignRecipients();render();}
+function toggleRecipient(id){var r=selectedRecipients.find(function(x){return x.id===id;});if(r&&!isSending)r.selected=!r.selected;render();}
+function setCampaignTemplate(idx){campaignTemplateIdx=parseInt(idx);render();}
+
+// Send a single email via Resend API
+async function sendOneEmail(recipient, template){
+  var body = personalise(template.body, recipient);
+  var htmlBody = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.7;color:#1a1a18;max-width:600px">'
+    + body.replace(/\n/g,'<br>')
+    + '</div>';
+  try{
+    var res = await fetch('https://api.resend.com/emails',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+RESEND_API_KEY,
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        from: RESEND_FROM,
+        to: [recipient.email],
+        subject: template.subject,
+        html: htmlBody,
+        text: body
+      })
+    });
+    var data = await res.json();
+    if(res.ok && data.id) return {ok:true};
+    return {ok:false, error: data.message||'Unknown error'};
+  }catch(err){
+    return {ok:false, error:err.message};
+  }
+}
+
+async function sendCampaign(){
+  var active=selectedRecipients.filter(function(r){return r.selected;});
+  if(!active.length){alert('Please select at least one recipient.');return;}
+  if(!confirm('Send to '+active.length+' recipients from enquiry@alpharealproperty.com.au?'))return;
+
+  isSending=true;
+  sendProgress={sent:0,failed:0,total:active.length};
+  var t=TEMPLATES[campaignTemplateIdx];
+
+  for(var i=0;i<active.length;i++){
+    var r=active[i];
+    // Update status to sending
+    var rec=selectedRecipients.find(function(x){return x.id===r.id;});
+    if(rec)rec.status='sending';
+    updateProgressBar();
+
+    var result=await sendOneEmail(r,t);
+
+    if(rec){rec.status=result.ok?'sent':'failed';}
+    if(result.ok)sendProgress.sent++;
+    else sendProgress.failed++;
+    updateProgressBar();
+
+    // Rate limit — wait between sends
+    if(i<active.length-1) await sleep(SEND_RATE_MS);
+  }
+
+  isSending=false;
+  var msg='Campaign complete — '+sendProgress.sent+' sent'+(sendProgress.failed>0?', '+sendProgress.failed+' failed':'');
+  toast(msg, sendProgress.failed>0?'error':'success');
+  render();
+}
+
+function updateProgressBar(){
+  var total=sendProgress.total||1;
+  var done=sendProgress.sent+sendProgress.failed;
+  var pct=Math.round((done/total)*100);
+  var bar=document.getElementById('send-progress-bar');
+  var label=document.getElementById('send-progress-label');
+  var countEl=document.getElementById('send-progress-count');
+  if(bar)bar.style.width=pct+'%';
+  if(label)label.textContent=pct+'%';
+  if(countEl)countEl.textContent=sendProgress.sent+' sent · '+sendProgress.failed+' failed · '+(total-done)+' remaining';
+}
+
+function renderCampaignModal(){
+  var segments=[
+    {key:'all',label:'All leads'},
+    {key:'new',label:'New'},
+    {key:'hot',label:'Hot'},
+    {key:'followup',label:'Follow-up'},
+    {key:'contacted',label:'Contacted'},
+    {key:'cold',label:'Cold'},
+    {key:'sold',label:'Sold'}
+  ];
+  var active=selectedRecipients.filter(function(r){return r.selected;});
+  var withEmail=enquiries.filter(function(e){return e.email;}).length;
+  var noEmail=enquiries.length-withEmail;
+  var t=TEMPLATES[campaignTemplateIdx];
+  var done=sendProgress.sent+sendProgress.failed;
+  var pct=sendProgress.total>0?Math.round((done/sendProgress.total)*100):0;
+
+  var html='<div class="campaign-overlay" onclick="if(event.target===this)closeCampaign()">'
+    +'<div class="campaign-modal">'
+    +'<div class="modal-header"><span class="modal-title">&#9993; Email Campaign — Resend</span>'
+    +'<button class="modal-close" onclick="closeCampaign()">&#10005;</button></div>'
+    +'<div class="modal-body">';
+
+  // Sender info
+  html+='<div class="sender-info-box">&#9989; Sending from: <strong>Properties &lt;enquiry@alpharealproperty.com.au&gt;</strong> &nbsp;·&nbsp; Powered by Resend</div>';
+
+  // Stats
+  html+='<div class="campaign-stats">'
+    +'<div class="campaign-stat"><div class="campaign-stat-val">'+enquiries.length+'</div><div class="campaign-stat-label">Total leads</div></div>'
+    +'<div class="campaign-stat"><div class="campaign-stat-val">'+withEmail+'</div><div class="campaign-stat-label">Have email</div></div>'
+    +'<div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--green)">'+active.length+'</div><div class="campaign-stat-label">Selected</div></div>'
+    +'</div>';
+
+  // Progress bar (shown during/after send)
+  if(sendProgress.total>0){
+    html+='<div class="progress-wrap">'
+      +'<div class="progress-label"><span id="send-progress-count">'+sendProgress.sent+' sent · '+sendProgress.failed+' failed · '+(sendProgress.total-done)+' remaining</span><span id="send-progress-label">'+pct+'%</span></div>'
+      +'<div class="progress-bar-outer"><div class="progress-bar-inner" id="send-progress-bar" style="width:'+pct+'%"></div></div>'
+      +'</div>';
+  }
+
+  if(!isSending){
+    // Segment selector
+    html+='<div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">1. Choose segment</div>'
+      +'<div class="segment-btns">';
+    segments.forEach(function(s){
+      var count=s.key==='all'?withEmail:enquiries.filter(function(e){return e.status===s.key&&e.email;}).length;
+      html+='<button class="segment-btn'+(campaignSegment===s.key?' active':'')+'" onclick="setCampaignSegment(\''+s.key+'\')">'
+        +s.label+' ('+count+')</button>';
+    });
+    html+='</div>';
+
+    // Template selector
+    html+='<div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">2. Choose template</div>'
+      +'<select class="template-select" onchange="setCampaignTemplate(this.value)">';
+    TEMPLATES.forEach(function(tpl,i){
+      html+='<option value="'+i+'"'+(campaignTemplateIdx===i?' selected':'')+'>'+tpl.icon+' '+tpl.title+'</option>';
+    });
+    html+='</select>';
+
+    // Preview
+    html+='<div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">3. Preview (first recipient personalised)</div>'
+      +'<div style="background:var(--surface2);border-radius:var(--radius);padding:12px 14px;margin-bottom:1rem;">'
+      +'<div style="font-size:12px;color:var(--text-muted);margin-bottom:3px;">Subject:</div>'
+      +'<div style="font-size:13px;font-weight:500;margin-bottom:8px;">'+esc(t.subject)+'</div>'
+      +'<div style="font-size:12px;color:var(--text-muted);margin-bottom:3px;">Body preview:</div>'
+      +'<div class="preview-box">'+esc(active.length>0?personalise(t.body,active[0]):t.body).slice(0,280)+'…</div>'
+      +'</div>';
+  }
+
+  // Recipients list
+  if(selectedRecipients.length>0){
+    html+='<div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">'+(isSending?'Sending progress':'4. Recipients')+'</div>'
+      +'<div class="recipient-list">';
+    selectedRecipients.filter(function(r){return r.selected;}).forEach(function(r){
+      var statusClass={pending:'rs-pending',sending:'rs-sending',sent:'rs-sent',failed:'rs-failed'}[r.status]||'rs-pending';
+      var statusLabel={pending:'Pending',sending:'Sending…',sent:'✓ Sent',failed:'✗ Failed'}[r.status]||'Pending';
+      html+='<div class="recipient-item">'
+        +(isSending?'':'<input type="checkbox" class="recipient-check" checked onchange="toggleRecipient('+r.id+')">')
+        +'<span style="flex:1;font-weight:500">'+esc(r.name)+'</span>'
+        +'<span style="font-size:12px;color:var(--text-muted)">'+esc(r.email)+'</span>'
+        +'<span class="recipient-status '+statusClass+'">'+statusLabel+'</span>'
+        +'</div>';
+    });
+    // Show unselected too if not sending
+    if(!isSending){
+      selectedRecipients.filter(function(r){return !r.selected;}).forEach(function(r){
+        html+='<div class="recipient-item" style="opacity:0.45">'
+          +'<input type="checkbox" class="recipient-check" onchange="toggleRecipient('+r.id+')">'
+          +'<span style="flex:1;font-weight:500">'+esc(r.name)+'</span>'
+          +'<span style="font-size:12px;color:var(--text-muted)">'+esc(r.email)+'</span>'
+          +'<span class="recipient-status rs-pending">Excluded</span>'
+          +'</div>';
+      });
+    }
+    html+='</div>';
+  } else if(!isSending){
+    html+='<div style="padding:14px;background:var(--red-light);border-radius:var(--radius);font-size:13px;color:var(--red);margin-bottom:1rem;">&#9888; No leads with email addresses in this segment.</div>';
+  }
+
+  if(!isSending&&noEmail>0){
+    html+='<div style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;">&#9888; '+noEmail+' lead'+(noEmail>1?'s':'')+' have no email address and will not receive this campaign.</div>';
+  }
+
+  html+='</div>'
+    +'<div class="modal-footer">'
+    +'<button class="btn-cancel" onclick="closeCampaign()">'+(isSending?'Close':'Cancel')+'</button>'
+    +(!isSending&&active.length>0?'<button class="btn-save" onclick="sendCampaign()">&#9993; Send to '+active.length+' recipients</button>':'')
+    +(isSending?'<span style="font-size:13px;color:var(--text-muted)"><span class="spinner" style="border-top-color:var(--green);border-color:rgba(29,158,117,0.2)"></span>Sending…</span>':'')
+    +'</div></div></div>';
+  return html;
+}
+
+// ── CSV IMPORT ─────────────────────────────────────────
+var CSV_MAP={'Name':'name','Phone':'phone','Email':'email','Suburb':'suburb','Budget':'budget','Source':'source','Status':'status','Property Address':'prop_address','Price':'prop_price','Builder':'builder','Last Call':'last_call','Next Call':'next_call','Notes':'notes'};
+var STATUS_REVERSE={'New':'new','Contacted':'contacted','Follow-up':'followup','Hot Lead':'hot','Cold':'cold','Sold':'sold'};
+
+function parseCSV(text){
+  var lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];
+  var headers=parseCSVRow(lines[0]);var rows=[];
+  for(var i=1;i<lines.length;i++){
+    if(!lines[i].trim())continue;
+    var vals=parseCSVRow(lines[i]);var obj={};
+    headers.forEach(function(h,idx){obj[h]=(vals[idx]||'').trim();});
+    rows.push(obj);
+  }
+  return rows;
+}
+function parseCSVRow(line){
+  var result=[];var cur='';var inQuote=false;
+  for(var i=0;i<line.length;i++){
+    var c=line[i];
+    if(c==='"'){if(inQuote&&line[i+1]==='"'){cur+='"';i++;}else inQuote=!inQuote;}
+    else if(c===','&&!inQuote){result.push(cur);cur='';}
+    else cur+=c;
+  }
+  result.push(cur);return result;
+}
+function parseDateAU(str){
+  if(!str||str==='—')return null;
+  v
